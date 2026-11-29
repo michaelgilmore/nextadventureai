@@ -49,6 +49,7 @@ function TailorPage({ initialJobId }: { initialJobId: string }) {
   const [editedFileName, setFileName] = useState<string | null>(null);
   const [result, setResult] = useState<{ text: string; blob: Blob } | null>(null);
   const [text, setText] = useState("");
+  const [extraInfo, setExtraInfo] = useState("");
 
   const resumes = useQuery({
     queryKey: ["resumes", user?.id],
@@ -104,7 +105,7 @@ function TailorPage({ initialJobId }: { initialJobId: string }) {
         setChoice(saved.id);
         queryClient.invalidateQueries({ queryKey: ["resumes"] });
       }
-      return tailor({ data: { resumeId, jobDescription: description } });
+      return tailor({ data: { resumeId, jobDescription: description, extraInfo } });
     },
     onMutate: () => setResult(null),
     onSuccess: (res) => {
@@ -194,6 +195,10 @@ function TailorPage({ initialJobId }: { initialJobId: string }) {
           <div className="space-y-1">
             <Label htmlFor="job-desc">Job description</Label>
             <Textarea id="job-desc" rows={10} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Paste the full job description here." />
+          </div>
+          <div className="space-y-1">
+            <Label htmlFor="tailor-extra-info">Additional information (optional)</Label>
+            <Textarea id="tailor-extra-info" rows={4} maxLength={4000} value={extraInfo} onChange={(e) => setExtraInfo(e.target.value)} placeholder="Relevant experience, accomplishments, or preferences" />
           </div>
           <Button disabled={mutation.isPending} onClick={() => mutation.mutate()}>
             <Wand2 className="size-4" /> {mutation.isPending ? "Tailoring and checking page length…" : result ? "Tailor again" : "Tailor resume"}

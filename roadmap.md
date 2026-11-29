@@ -1,5 +1,6 @@
 # Job-based tailoring
 
+- [x] Add optional tailoring information; tests and signed-in generation confirm it is considered in the displayed resume and DOCX download.
 - [x] Move Tailor from the top menu to job details; signed-in verification confirms the originating job and description, reload, switching jobs, and preserved edits.
 
 # Resume uploads

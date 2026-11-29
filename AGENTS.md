@@ -15,3 +15,4 @@
 - Install bounded stale-module recovery before client scripts in the root shell and reload on chunk-error retries, so outdated deployment assets do not strand users on a blank screen or create reload loops.
 - Store employment details in owner-scoped work-experience records separate from company reviews, with authenticated mutations and inclusion in the full data export, so career history stays private and independent of job-search ratings.
 - Pass the originating job through validated Tailor search parameters and derive untouched form defaults from its loaded record, so asynchronous loading preselects the job without overwriting edits.
+- Compose tailoring context in a browser-safe, tested helper and keep optional candidate information separate from the source resume, so additional facts and preferences reach generation without replacing its contact header.
