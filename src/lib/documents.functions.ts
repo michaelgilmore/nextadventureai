@@ -85,3 +85,29 @@ export const saveCoverLetterSeed = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const tailorResume = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: { resumeId: string; jobDescription: string }) => {
+    const jobDescription = String(input?.jobDescription ?? "").trim().slice(0, 30000);
+    if (!input?.resumeId) throw new Error("Choose a resume.");
+    if (jobDescription.length < 100) throw new Error("Paste the full job description (at least 100 characters).");
+    return { resumeId: String(input.resumeId), jobDescription };
+  })
+  .handler(async ({ data, context }) => {
+    const { supabase } = context;
+    const { data: resume } = await supabase
+      .from("resumes")
+      .select("content_text")
+      .eq("id", data.resumeId)
+      .maybeSingle();
+    if (!resume?.content_text) throw new Error("Resume not found.");
+    const { data: profile } = await supabase.from("profiles").select("goals").maybeSingle();
+    let input = `JOB POSTING\n${data.jobDescription}\n\nCANDIDATE RESUME\n${resume.content_text.slice(0, 20000)}`;
+    if (profile?.goals) input += `\n\nCANDIDATE GOALS\n${profile.goals}`;
+    const instructions =
+      "Rewrite the candidate's resume tailored to this job. Start with the candidate's name and complete contact information header copied verbatim from the CANDIDATE RESUME, preserving its line breaks and order. Never omit or invent contact information. Use only facts from the resume — never invent employers, dates, degrees or metrics. Reorder and rephrase to emphasize relevant experience and job keywords. Output clean plain text with clear section headings, no markdown symbols, no commentary." +
+      " Format for a professional resume of no more than two US Letter pages: aim for 650-850 words total, maximum 900 including the contact header. Follow the contact header with a blank line. Use short uppercase section headings on their own lines, compact job/employer/date lines, and concise achievement bullets beginning with '- '. Prioritize relevant achievements, compress older roles, and avoid repetitive summaries and excessive sections. Do not use tables, columns, tab spacing, markdown emphasis, or page-break markers.";
+    const { prepareApplicationDocument } = await import("./document-preparation.server");
+    return prepareApplicationDocument({ kind: "resume", instructions, input, generateText: aiText });
+  });

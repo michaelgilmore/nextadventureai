@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CompaniesRouteImport } from './routes/companies'
 import { Route as ResumeRouteImport } from './routes/resume'
 import { Route as SkillsRouteImport } from './routes/skills'
+import { Route as TailorRouteImport } from './routes/tailor'
 import { Route as ApiChatRouteImport } from './routes/api/chat'
 import { Route as ChatIndexRouteImport } from './routes/chat.index'
 import { Route as ChatThreadIdRouteImport } from './routes/chat.$threadId'
@@ -43,6 +44,11 @@ const ResumeRoute = ResumeRouteImport.update({
 const SkillsRoute = SkillsRouteImport.update({
   id: '/skills',
   path: '/skills',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TailorRoute = TailorRouteImport.update({
+  id: '/tailor',
+  path: '/tailor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiChatRoute = ApiChatRouteImport.update({
@@ -77,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/companies': typeof CompaniesRoute
   '/resume': typeof ResumeRoute
   '/skills': typeof SkillsRoute
+  '/tailor': typeof TailorRoute
   '/api/chat': typeof ApiChatRoute
   '/chat/$threadId': typeof ChatThreadIdRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
@@ -89,6 +96,7 @@ export interface FileRoutesByTo {
   '/companies': typeof CompaniesRoute
   '/resume': typeof ResumeRoute
   '/skills': typeof SkillsRoute
+  '/tailor': typeof TailorRoute
   '/api/chat': typeof ApiChatRoute
   '/chat/$threadId': typeof ChatThreadIdRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
@@ -102,6 +110,7 @@ export interface FileRoutesById {
   '/companies': typeof CompaniesRoute
   '/resume': typeof ResumeRoute
   '/skills': typeof SkillsRoute
+  '/tailor': typeof TailorRoute
   '/api/chat': typeof ApiChatRoute
   '/chat/$threadId': typeof ChatThreadIdRoute
   '/jobs/$jobId': typeof JobsJobIdRoute
@@ -116,6 +125,7 @@ export interface FileRouteTypes {
     | '/companies'
     | '/resume'
     | '/skills'
+    | '/tailor'
     | '/api/chat'
     | '/chat/$threadId'
     | '/jobs/$jobId'
@@ -128,6 +138,7 @@ export interface FileRouteTypes {
     | '/companies'
     | '/resume'
     | '/skills'
+    | '/tailor'
     | '/api/chat'
     | '/chat/$threadId'
     | '/jobs/$jobId'
@@ -140,6 +151,7 @@ export interface FileRouteTypes {
     | '/companies'
     | '/resume'
     | '/skills'
+    | '/tailor'
     | '/api/chat'
     | '/chat/$threadId'
     | '/jobs/$jobId'
@@ -153,6 +165,7 @@ export interface RootRouteChildren {
   CompaniesRoute: typeof CompaniesRoute
   ResumeRoute: typeof ResumeRoute
   SkillsRoute: typeof SkillsRoute
+  TailorRoute: typeof TailorRoute
   ApiChatRoute: typeof ApiChatRoute
   ChatThreadIdRoute: typeof ChatThreadIdRoute
   JobsJobIdRoute: typeof JobsJobIdRoute
@@ -195,6 +208,13 @@ declare module '@tanstack/react-router' {
       path: '/skills'
       fullPath: '/skills'
       preLoaderRoute: typeof SkillsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tailor': {
+      id: '/tailor'
+      path: '/tailor'
+      fullPath: '/tailor'
+      preLoaderRoute: typeof TailorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/chat': {
@@ -241,6 +261,7 @@ const rootRouteChildren: RootRouteChildren = {
   CompaniesRoute: CompaniesRoute,
   ResumeRoute: ResumeRoute,
   SkillsRoute: SkillsRoute,
+  TailorRoute: TailorRoute,
   ApiChatRoute: ApiChatRoute,
   ChatThreadIdRoute: ChatThreadIdRoute,
   JobsJobIdRoute: JobsJobIdRoute,
