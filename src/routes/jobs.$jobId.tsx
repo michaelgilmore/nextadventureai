@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { ArrowLeft, ExternalLink, RefreshCw, Trash2 } from "lucide-react";
+import { ArrowLeft, ExternalLink, RefreshCw, Trash2, Wand2 } from "lucide-react";
 
 import { AppShell, ScoreDial } from "@/components/AppShell";
 import { GenerateDocButtons } from "@/components/GenerateDocButtons";
@@ -95,6 +95,11 @@ function JobDetail() {
             <h1 className="text-2xl font-semibold">{data.title ?? "Untitled role"}</h1>
             <div className="flex flex-col items-end gap-3">
               <div className="flex flex-wrap gap-2">
+                <Button asChild size="sm" variant="secondary">
+                  <Link to="/tailor" search={{ jobId: data.id }}>
+                    <Wand2 className="size-4" /> Tailor resume
+                  </Link>
+                </Button>
                 <GenerateDocButtons
                   jobId={data.id}
                   fileBase={`Michael-Gilmore-${[data.company ?? "Company", data.title ?? "Position"]

@@ -6,7 +6,7 @@ import {
   Compass,
   FileText,
   LogOut,
-  MessagesSquare, Wand2,
+  MessagesSquare,
 } from "lucide-react";
 import type { ReactNode } from "react";
 
@@ -50,11 +50,6 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button asChild variant="ghost" size="sm">
               <Link to="/resume">
                 <FileText className="size-4" /> Resume
-              </Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
-              <Link to="/tailor">
-                <Wand2 className="size-4" /> Tailor
               </Link>
             </Button>
             <Button asChild variant="ghost" size="sm">

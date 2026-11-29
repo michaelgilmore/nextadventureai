@@ -16,6 +16,8 @@ import { tailorResume } from "@/lib/documents.functions";
 import { saveResume } from "@/lib/resumes.functions";
 
 export const Route = createFileRoute("/tailor")({
+  validateSearch: (search: Record<string, unknown>): { jobId?: string } =>
+    typeof search["jobId"] === "string" ? { jobId: search["jobId"] } : {},
   head: () => ({
     meta: [
       { title: "Tailor a resume — NextAdventureAI" },
@@ -26,20 +28,25 @@ export const Route = createFileRoute("/tailor")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: TailorPage,
+  component: TailorRoute,
 });
 
 const UPLOAD = "__upload__";
 
-function TailorPage() {
+function TailorRoute() {
+  const { jobId } = Route.useSearch();
+  return <TailorPage key={jobId ?? "manual"} initialJobId={jobId ?? ""} />;
+}
+
+function TailorPage({ initialJobId }: { initialJobId: string }) {
   const { user, loading } = useAuth();
   const queryClient = useQueryClient();
   const upload = useServerFn(saveResume);
   const tailor = useServerFn(tailorResume);
   const [choice, setChoice] = useState<string>("");
   const [file, setFile] = useState<File | null>(null);
-  const [description, setDescription] = useState("");
-  const [fileName, setFileName] = useState("tailored-resume");
+  const [editedDescription, setDescription] = useState<string | null>(null);
+  const [editedFileName, setFileName] = useState<string | null>(null);
   const [result, setResult] = useState<{ text: string; blob: Blob } | null>(null);
   const [text, setText] = useState("");
 
@@ -62,21 +69,23 @@ function TailorPage() {
       const { data, error } = await supabase
         .from("jobs")
         .select("id, title, company, description")
-        .not("description", "is", null)
         .order("created_at", { ascending: false });
       if (error) throw error;
       return data;
     },
   });
-  const [jobId, setJobId] = useState("");
+  const [jobId, setJobId] = useState(initialJobId);
+  const selectedJob = jobs.data?.find((job) => job.id === jobId);
+  const description = editedDescription ?? selectedJob?.description ?? "";
+  const fileName = editedFileName ?? (selectedJob
+    ? `Michael-Gilmore-${[selectedJob.company ?? "Company", selectedJob.title ?? "Position"]
+      .map((v) => v.trim().replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "") || "Unknown")
+      .join("-")}-Resume`
+    : "tailored-resume");
   const pickJob = (id: string) => {
     setJobId(id);
-    const job = jobs.data?.find((j) => j.id === id);
-    if (!job) return;
-    setDescription(job.description ?? "");
-    setFileName(`Michael-Gilmore-${[job.company ?? "Company", job.title ?? "Position"]
-      .map((v) => v.trim().replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "") || "Unknown")
-      .join("-")}-Resume`);
+    setDescription(null);
+    setFileName(null);
   };
   const selected = choice || resumes.data?.find((r) => r.is_primary)?.id || resumes.data?.[0]?.id || UPLOAD;
 

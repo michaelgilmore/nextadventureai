@@ -1,3 +1,7 @@
+# Job-based tailoring
+
+- [x] Move Tailor from the top menu to job details; signed-in verification confirms the originating job and description, reload, switching jobs, and preserved edits.
+
 # Resume uploads
 
 - [x] Accept DOCX resumes and extract their complete text for job scoring.
