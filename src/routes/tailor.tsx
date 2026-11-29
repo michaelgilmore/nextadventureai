@@ -55,6 +55,29 @@ function TailorPage() {
       return data;
     },
   });
+  const jobs = useQuery({
+    queryKey: ["tailor-jobs", user?.id],
+    enabled: !!user,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from("jobs")
+        .select("id, title, company, description")
+        .not("description", "is", null)
+        .order("created_at", { ascending: false });
+      if (error) throw error;
+      return data;
+    },
+  });
+  const [jobId, setJobId] = useState("");
+  const pickJob = (id: string) => {
+    setJobId(id);
+    const job = jobs.data?.find((j) => j.id === id);
+    if (!job) return;
+    setDescription(job.description ?? "");
+    setFileName(`Michael-Gilmore-${[job.company ?? "Company", job.title ?? "Position"]
+      .map((v) => v.trim().replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "") || "Unknown")
+      .join("-")}-Resume`);
+  };
   const selected = choice || resumes.data?.find((r) => r.is_primary)?.id || resumes.data?.[0]?.id || UPLOAD;
 
   const mutation = useMutation({
@@ -145,6 +168,20 @@ function TailorPage() {
               <p className="text-xs text-muted-foreground">It will be saved to your resumes (not as primary).</p>
             </div>
           )}
+          <div className="space-y-1">
+            <Label htmlFor="saved-job">Saved job (optional)</Label>
+            <select
+              id="saved-job"
+              className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm"
+              value={jobId}
+              onChange={(e) => pickJob(e.target.value)}
+            >
+              <option value="">Paste a description instead…</option>
+              {(jobs.data ?? []).map((j) => (
+                <option key={j.id} value={j.id}>{j.company ?? "Unknown company"} — {j.title ?? "Untitled"}</option>
+              ))}
+            </select>
+          </div>
           <div className="space-y-1">
             <Label htmlFor="job-desc">Job description</Label>
             <Textarea id="job-desc" rows={10} value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Paste the full job description here." />
