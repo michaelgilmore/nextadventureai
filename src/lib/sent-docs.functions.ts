@@ -30,10 +30,8 @@ async function extractText(fileName: string, mime: string, base64: string): Prom
     return new TextDecoder().decode(b64ToBytes(base64)).trim();
   }
   if (name.endsWith(".docx")) {
-    const files = unzipSync(b64ToBytes(base64), { filter: (f) => f.name === "word/document.xml" });
-    const xml = files["word/document.xml"];
-    if (!xml) throw new Error("That .docx file looks empty.");
-    return xmlToText(strFromU8(xml), /<\/w:p>/g);
+    const { extractDocxText } = await import("@/lib/docx-text");
+    return extractDocxText(b64ToBytes(base64));
   }
   if (name.endsWith(".odt")) {
     const files = unzipSync(b64ToBytes(base64), { filter: (f) => f.name === "content.xml" });
@@ -44,10 +42,14 @@ async function extractText(fileName: string, mime: string, base64: string): Prom
   if (name.endsWith(".pdf") || mime === "application/pdf") {
     const { aiJson } = await import("@/lib/ai.server");
     const result = await aiJson<{ text: string }>({
-      system: 'You read a document and return its full text. Return ONLY JSON: {"text": string} with the complete content as plain text.',
+      system:
+        'You read a document and return its full text. Return ONLY JSON: {"text": string} with the complete content as plain text.',
       content: [
         { type: "text", text: "Extract the full text of this document." },
-        { type: "file", file: { filename: fileName, file_data: `data:application/pdf;base64,${base64}` } },
+        {
+          type: "file",
+          file: { filename: fileName, file_data: `data:application/pdf;base64,${base64}` },
+        },
       ],
     });
     return (result.text ?? "").trim();
@@ -58,9 +60,19 @@ async function extractText(fileName: string, mime: string, base64: string): Prom
 export const uploadSentDocument = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator(
-    (input: { jobId: string; kind: Kind; fileName: string; mimeType: string; base64: string; includeInFuture: boolean }) => {
+    (input: {
+      jobId: string;
+      kind: Kind;
+      fileName: string;
+      mimeType: string;
+      base64: string;
+      includeInFuture: boolean;
+    }) => {
       if (!input?.jobId || !input.base64) throw new Error("Choose a file to upload.");
-      return { ...input, kind: input.kind === "cover_letter" ? ("cover_letter" as const) : ("resume" as const) };
+      return {
+        ...input,
+        kind: input.kind === "cover_letter" ? ("cover_letter" as const) : ("resume" as const),
+      };
     },
   )
   .handler(async ({ data, context }) => {

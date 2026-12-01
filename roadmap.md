@@ -5,6 +5,10 @@
 
 # Resume uploads
 
+- [x] Reproduce and verify import using the supplied Michael Gilmore resume; contact details appear once, page fields are removed, and substantive footer text is preserved.
+- [x] Strengthen header/footer import checks and verify realistic DOCX fixtures; all 18 regression tests pass.
+- [x] Add saved-resume editing; signed-in checks verify saving, reloading, canceling, unsaved-close protection, edited downloads, and desktop/mobile dialogs.
+
 - [x] Accept DOCX resumes and extract their complete text for job scoring.
 - [x] Verify DOCX parsing and a signed-in upload, including header contact details and bullet lists.
 

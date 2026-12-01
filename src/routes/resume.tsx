@@ -3,19 +3,13 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Copy, Download, Star, Trash2, Upload } from "lucide-react";
+import { Download, Star, Trash2, Upload } from "lucide-react";
 import { exportMyData } from "@/lib/export.functions";
 
 import { AppShell } from "@/components/AppShell";
+import { ResumeDetailsDialog } from "@/components/ResumeDetailsDialog";
 import { WorkExperienceSection } from "@/components/WorkExperienceSection";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -63,6 +57,7 @@ function ResumePage() {
   const doExport = useServerFn(exportMyData);
   const [exporting, setExporting] = useState(false);
   const [viewingId, setViewingId] = useState<string | null>(null);
+  const [importedId, setImportedId] = useState<string | null>(null);
 
   const runExport = async (kind: "json" | "csv") => {
     setExporting(true);
@@ -75,7 +70,22 @@ function ResumePage() {
         blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
         name = `nextadventureai-data-${stamp}.json`;
       } else {
-        const cols = ["title", "company", "location", "workplace_type", "employment_type", "seniority", "salary", "status", "is_active", "match_score", "match_summary", "skills", "url", "created_at"] as const;
+        const cols = [
+          "title",
+          "company",
+          "location",
+          "workplace_type",
+          "employment_type",
+          "seniority",
+          "salary",
+          "status",
+          "is_active",
+          "match_score",
+          "match_summary",
+          "skills",
+          "url",
+          "created_at",
+        ] as const;
         const esc = (v: unknown) => {
           const s = Array.isArray(v) ? v.join("; ") : v == null ? "" : String(v);
           return `"${s.replace(/"/g, '""')}"`;
@@ -162,8 +172,14 @@ function ResumePage() {
         },
       });
     },
-    onSuccess: () => {
-      toast.success("Resume saved.");
+    onSuccess: (resume) => {
+      toast.success("Resume saved. Review the imported text.");
+      queryClient.setQueryData(["resumes", user?.id], (rows: typeof resumes.data) => [
+        resume,
+        ...(rows ?? []),
+      ]);
+      setImportedId(resume.id);
+      setViewingId(resume.id);
       setTitle("");
       setFile(null);
       setPasted("");
@@ -232,7 +248,11 @@ function ResumePage() {
           value={seed}
           onChange={(event) => setSeed(event.target.value)}
         />
-        <Button className="mt-3" disabled={seedMutation.isPending} onClick={() => seedMutation.mutate()}>
+        <Button
+          className="mt-3"
+          disabled={seedMutation.isPending}
+          onClick={() => seedMutation.mutate()}
+        >
           {seedMutation.isPending ? "Saving…" : "Save"}
         </Button>
       </section>
@@ -361,74 +381,17 @@ function ResumePage() {
         </section>
       </div>
 
-      <Dialog
-        open={Boolean(viewing)}
-        onOpenChange={(open) => {
-          if (!open) setViewingId(null);
-        }}
-      >
-        <DialogContent className="max-h-[88vh] overflow-hidden sm:max-w-3xl">
-          <DialogHeader>
-            <DialogTitle>{viewing?.title}</DialogTitle>
-            <DialogDescription>
-              {viewing?.is_primary ? "Primary" : "Backup"} · added{" "}
-              {viewing ? new Date(viewing.created_at).toLocaleDateString() : ""}
-              {viewing?.file_name ? ` · ${viewing.file_name}` : ""} ·{" "}
-              {viewing?.content_text.length ?? 0} characters
-            </DialogDescription>
-          </DialogHeader>
-
-          <div className="max-h-[55vh] overflow-y-auto rounded-lg border border-border/60 bg-background/60 p-4">
-            <pre className="whitespace-pre-wrap break-words font-sans text-sm leading-relaxed">
-              {viewing?.content_text}
-            </pre>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={async () => {
-                if (!viewing) return;
-                await navigator.clipboard.writeText(viewing.content_text);
-                toast.success("Resume text copied.");
-              }}
-            >
-              <Copy className="size-4" /> Copy text
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                if (!viewing) return;
-                const safe =
-                  viewing.title.replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "") || "resume";
-                const blob = new Blob([viewing.content_text], { type: "text/plain" });
-                const a = document.createElement("a");
-                a.href = URL.createObjectURL(blob);
-                a.download = `${safe}.txt`;
-                a.click();
-                URL.revokeObjectURL(a.href);
-              }}
-            >
-              <Download className="size-4" /> Download .txt
-            </Button>
-            {viewing && !viewing.is_primary && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={async () => {
-                  await makePrimary({ data: { resumeId: viewing.id } });
-                  queryClient.invalidateQueries({ queryKey: ["resumes"] });
-                  toast.success("Primary resume updated.");
-                }}
-              >
-                <Star className="size-4" /> Make primary
-              </Button>
-            )}
-          </div>
-        </DialogContent>
-      </Dialog>
+      {viewing && (
+        <ResumeDetailsDialog
+          key={viewing.id}
+          resume={viewing}
+          imported={viewing.id === importedId}
+          onClose={() => {
+            setViewingId(null);
+            setImportedId(null);
+          }}
+        />
+      )}
     </AppShell>
   );
 }

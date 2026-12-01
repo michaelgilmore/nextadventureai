@@ -16,3 +16,5 @@
 - Store employment details in owner-scoped work-experience records separate from company reviews, with authenticated mutations and inclusion in the full data export, so career history stays private and independent of job-search ratings.
 - Pass the originating job through validated Tailor search parameters and derive untouched form defaults from its loaded record, so asynchronous loading preselects the job without overwriting edits.
 - Compose tailoring context in a browser-safe, tested helper and keep optional candidate information separate from the source resume, so additional facts and preferences reach generation without replacing its contact header.
+- Parse DOCX resume XML with a browser-safe XML reader, follow section relationships, deduplicate marginal text against the body, and preserve non-pagination footer content; this prevents contact loss and field-code contamination across resume imports.
+- Validate imported and edited resume text through the same browser-safe checks and save edits through owner-scoped authenticated mutations; this keeps the reviewed text authoritative for scoring and tailoring.
