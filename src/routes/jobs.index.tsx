@@ -6,12 +6,14 @@ import { useState } from "react";
 import { AppShell, ScoreDial } from "@/components/AppShell";
 import { FlaggedOnlyToggle, JobFlagButton } from "@/components/JobFlag";
 import { JobSortSelect, sortJobs, type JobSort } from "@/components/JobSort";
-import { JobStatusSelect } from "@/components/JobStatus";
+import { JobStatusSelect, ShowRejectedToggle } from "@/components/JobStatus";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
+import { useShowRejectedJobs } from "@/hooks/useShowRejectedJobs";
 import { supabase } from "@/integrations/supabase/client";
+import { filterRejectedJobs } from "@/lib/job-visibility";
 
 export const Route = createFileRoute("/jobs/")({
   head: () => ({
@@ -42,6 +44,7 @@ function JobsList() {
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
   const [flaggedOnly, setFlaggedOnly] = useState(false);
   const [sort, setSort] = useState<JobSort>("score");
+  const [showRejected, setShowRejected] = useShowRejectedJobs();
 
   const jobs = useQuery({
     queryKey: ["jobs", user?.id],
@@ -75,10 +78,13 @@ function JobsList() {
 
   const all = jobs.data ?? [];
   const visible = sortJobs(
-    all.filter(
-      (job) =>
-        (filter === "all" ? true : filter === "active" ? job.is_active : !job.is_active) &&
-        (!flaggedOnly || job.is_flagged),
+    filterRejectedJobs(
+      all.filter(
+        (job) =>
+          (filter === "all" ? true : filter === "active" ? job.is_active : !job.is_active) &&
+          (!flaggedOnly || job.is_flagged),
+      ),
+      showRejected,
     ),
     sort,
   );
@@ -96,6 +102,7 @@ function JobsList() {
         <div className="flex flex-wrap items-center gap-3">
           <JobSortSelect value={sort} onChange={setSort} />
           <FlaggedOnlyToggle flaggedOnly={flaggedOnly} onChange={setFlaggedOnly} />
+          <ShowRejectedToggle showRejected={showRejected} onChange={setShowRejected} />
           <div className="flex gap-1 rounded-lg border border-border/70 p-1">
             {FILTERS.map((option) => (
               <Button

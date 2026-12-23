@@ -1,5 +1,8 @@
 import { useQueryClient } from "@tanstack/react-query";
+import { useId } from "react";
 
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
 
 export const JOB_STATUSES = [
@@ -13,6 +16,29 @@ export const JOB_STATUSES = [
 
 export function statusLabel(status: string) {
   return status === "not a fit" ? "Not a fit" : status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+export function ShowRejectedToggle({
+  showRejected,
+  onChange,
+}: {
+  showRejected: boolean;
+  onChange: (value: boolean) => void;
+}) {
+  const id = useId();
+
+  return (
+    <div className="flex items-center gap-2 whitespace-nowrap">
+      <Checkbox
+        id={id}
+        checked={showRejected}
+        onCheckedChange={(checked) => onChange(checked === true)}
+      />
+      <Label htmlFor={id} className="cursor-pointer text-sm text-muted-foreground">
+        Show rejected
+      </Label>
+    </div>
+  );
 }
 
 export function JobStatusSelect({

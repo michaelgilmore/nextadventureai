@@ -8,7 +8,7 @@ import { ArrowRight, Compass, ExternalLink, Sparkles } from "lucide-react";
 import { AppShell, ScoreDial } from "@/components/AppShell";
 import { FlaggedOnlyToggle, JobFlagButton } from "@/components/JobFlag";
 import { JobSortSelect, sortJobs, type JobSort } from "@/components/JobSort";
-import { JobStatusSelect } from "@/components/JobStatus";
+import { JobStatusSelect, ShowRejectedToggle } from "@/components/JobStatus";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -25,7 +25,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useAuth } from "@/hooks/useAuth";
+import { useShowRejectedJobs } from "@/hooks/useShowRejectedJobs";
 import { supabase } from "@/integrations/supabase/client";
+import { filterRejectedJobs } from "@/lib/job-visibility";
 import { processJobLink } from "@/lib/jobs.functions";
 
 export const Route = createFileRoute("/")({
@@ -50,7 +52,6 @@ export const Route = createFileRoute("/")({
   component: Home,
 });
 
-
 function Home() {
   const { user, loading } = useAuth();
   const queryClient = useQueryClient();
@@ -61,6 +62,7 @@ function Home() {
   const [needsText, setNeedsText] = useState(false);
   const [sort, setSort] = useState<JobSort>("score");
   const [flaggedOnly, setFlaggedOnly] = useState(false);
+  const [showRejected, setShowRejected] = useShowRejectedJobs();
 
   const jobs = useQuery({
     queryKey: ["jobs", user?.id],
@@ -75,13 +77,18 @@ function Home() {
     },
   });
   const sortedJobs = sortJobs(
-    (jobs.data ?? []).filter((job) => !flaggedOnly || job.is_flagged),
+    filterRejectedJobs(
+      (jobs.data ?? []).filter((job) => !flaggedOnly || job.is_flagged),
+      showRejected,
+    ),
     sort,
   );
 
-  const [similar, setSimilar] = useState<
-    { title: string | null; company: string | null; created_at: string } | null
-  >(null);
+  const [similar, setSimilar] = useState<{
+    title: string | null;
+    company: string | null;
+    created_at: string;
+  } | null>(null);
   const [blocked, setBlocked] = useState<{ name: string; description: string } | null>(null);
 
   const addJob = useMutation({
@@ -201,9 +208,10 @@ function Home() {
 
       <div className="mt-10 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-semibold">Your pipeline</h2>
-        <div className="flex items-center gap-4">
+        <div className="flex flex-wrap items-center gap-3">
           <JobSortSelect value={sort} onChange={setSort} />
           <FlaggedOnlyToggle flaggedOnly={flaggedOnly} onChange={setFlaggedOnly} />
+          <ShowRejectedToggle showRejected={showRejected} onChange={setShowRejected} />
           <span className="text-sm text-muted-foreground">{jobs.data?.length ?? 0} saved</span>
         </div>
       </div>
@@ -212,6 +220,11 @@ function Home() {
         {jobs.data?.length === 0 && (
           <div className="panel p-8 text-center text-sm text-muted-foreground">
             Nothing saved yet. Process your first job link above.
+          </div>
+        )}
+        {Boolean(jobs.data?.length) && sortedJobs.length === 0 && (
+          <div className="panel p-8 text-center text-sm text-muted-foreground">
+            No jobs match these filters.
           </div>
         )}
 
