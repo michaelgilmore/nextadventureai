@@ -3,6 +3,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 
+import { AddJobSection } from "@/components/AddJobSection";
 import { AppShell, ScoreDial } from "@/components/AppShell";
 import { JobDates } from "@/components/JobDates";
 import { JobExternalId } from "@/components/JobExternalId";
@@ -91,6 +92,8 @@ function JobsList() {
 
   return (
     <AppShell>
+      <AddJobSection />
+
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">Jobs you're considering</h1>
@@ -123,7 +126,7 @@ function JobsList() {
         {visible.length === 0 && (
           <div className="panel p-8 text-center text-sm text-muted-foreground">
             {all.length === 0
-              ? "No jobs here yet. Process a job link on the home page."
+              ? "No jobs here yet. Use Add a job above to process your first posting."
               : "No jobs match these filters."}
           </div>
         )}

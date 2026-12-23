@@ -76,7 +76,7 @@ function JobDetail() {
           This job isn't available.
           <div className="mt-4">
             <Button asChild variant="secondary">
-              <Link to="/">Back to pipeline</Link>
+              <Link to="/jobs">Back to pipeline</Link>
             </Button>
           </div>
         </div>
@@ -88,7 +88,7 @@ function JobDetail() {
 
   return (
     <AppShell>
-      <Link to="/" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
+      <Link to="/jobs" className="inline-flex items-center gap-2 text-sm text-muted-foreground">
         <ArrowLeft className="size-4" /> Pipeline
       </Link>
 
@@ -161,7 +161,7 @@ function JobDetail() {
               onClick={async () => {
                 await supabase.from("jobs").delete().eq("id", data.id);
                 queryClient.invalidateQueries({ queryKey: ["jobs"] });
-                navigate({ to: "/" });
+                navigate({ to: "/jobs" });
               }}
             >
               <Trash2 className="size-3" /> Delete

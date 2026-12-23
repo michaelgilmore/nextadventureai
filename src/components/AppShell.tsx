@@ -30,9 +30,6 @@ export function AppShell({ children }: { children: ReactNode }) {
 
           <nav className="flex items-center gap-1">
             <Button asChild variant="ghost" size="sm">
-              <Link to="/">Add job</Link>
-            </Button>
-            <Button asChild variant="ghost" size="sm">
               <Link to="/jobs">
                 <Briefcase className="size-4" /> Jobs
               </Link>

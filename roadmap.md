@@ -1,3 +1,9 @@
+# Unified Jobs screen
+
+- [x] Move job processing into an expandable section at the top of Jobs.
+- [x] Make Jobs the signed-in home and remove the separate Add Job navigation entry.
+- [x] Verify collapsing, processing, list behavior, details navigation, cleanup, and the signed-in home redirect.
+
 # Job source
 
 - [x] Add an optional job source field to the Add Job form.
