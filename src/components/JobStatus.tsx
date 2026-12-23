@@ -4,6 +4,7 @@ import { useId, type CSSProperties } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { supabase } from "@/integrations/supabase/client";
+import { jobStatusDateUpdate } from "@/lib/job-status-dates";
 
 export const JOB_STATUSES = [
   "saved",
@@ -103,7 +104,11 @@ export function JobStatusSelect({
         }}
         value={value}
         onChange={async (event) => {
-          await supabase.from("jobs").update({ status: event.target.value }).eq("id", jobId);
+          const status = event.target.value;
+          await supabase
+            .from("jobs")
+            .update({ status, ...jobStatusDateUpdate(status) })
+            .eq("id", jobId);
           for (const key of invalidateKeys) queryClient.invalidateQueries({ queryKey: key });
         }}
       >

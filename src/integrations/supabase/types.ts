@@ -107,6 +107,7 @@ export type Database = {
           skills: string[]
           source: string
           status: string
+          status_changed_on: string | null
           strengths: string[]
           title: string | null
           updated_at: string
@@ -139,6 +140,7 @@ export type Database = {
           skills?: string[]
           source?: string
           status?: string
+          status_changed_on?: string | null
           strengths?: string[]
           title?: string | null
           updated_at?: string
@@ -170,6 +172,7 @@ export type Database = {
           skills?: string[]
           source?: string
           status?: string
+          status_changed_on?: string | null
           strengths?: string[]
           title?: string | null
           updated_at?: string

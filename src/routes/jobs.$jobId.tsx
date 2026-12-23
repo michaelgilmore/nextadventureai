@@ -8,6 +8,7 @@ import { AppShell, ScoreDial } from "@/components/AppShell";
 import { GenerateDocButtons } from "@/components/GenerateDocButtons";
 import { JobFlagButton } from "@/components/JobFlag";
 import { JobStatusSelect } from "@/components/JobStatus";
+import { JobStatusDates } from "@/components/JobStatusDates";
 import { SentDocUploads } from "@/components/SentDocUploads";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -103,7 +104,13 @@ function JobDetail() {
                 <GenerateDocButtons
                   jobId={data.id}
                   fileBase={`Michael-Gilmore-${[data.company ?? "Company", data.title ?? "Position"]
-                    .map((value) => value.trim().replace(/[^a-z0-9]+/gi, "-").replace(/^-+|-+$/g, "") || "Unknown")
+                    .map(
+                      (value) =>
+                        value
+                          .trim()
+                          .replace(/[^a-z0-9]+/gi, "-")
+                          .replace(/^-+|-+$/g, "") || "Unknown",
+                    )
                     .join("-")}`}
                 />
               </div>
@@ -153,6 +160,11 @@ function JobDetail() {
               <Trash2 className="size-3" /> Delete
             </Button>
           </div>
+          <JobStatusDates
+            jobId={data.id}
+            appliedOn={data.applied_on}
+            statusChangedOn={data.status_changed_on}
+          />
         </div>
       </section>
 

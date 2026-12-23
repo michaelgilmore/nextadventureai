@@ -78,6 +78,13 @@
       "when": 1798035914932,
       "tag": "0010_add_job_application_date",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798040685991,
+      "tag": "0011_track_job_status_dates",
+      "breakpoints": true
     }
   ]
 }
