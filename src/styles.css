@@ -81,15 +81,15 @@
   --sidebar-accent-foreground: oklch(0.95 0.008 250);
   --sidebar-border: oklch(0.33 0.028 256);
   --sidebar-ring: oklch(0.84 0.155 84);
-  --status-saved: oklch(0.75 0.07 250);
+  --status-saved: oklch(0.8 0.13 75);
   --status-applied: oklch(0.78 0.13 220);
   --status-interviewing: oklch(0.76 0.14 310);
   --status-offer: oklch(0.8 0.17 155);
   --status-position-filled: oklch(0.74 0.04 260);
   --status-rejected: oklch(0.7 0.2 20);
-  --status-application-rejected: oklch(0.75 0.16 40);
-  --status-interview-rejected: oklch(0.72 0.17 350);
-  --status-not-fit: oklch(0.8 0.13 75);
+  --status-application-rejected: var(--status-rejected);
+  --status-interview-rejected: var(--status-rejected);
+  --status-not-fit: var(--status-position-filled);
 }
 
 .dark {
