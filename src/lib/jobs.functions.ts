@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { normalizeExternalJobId } from "@/lib/job-external-id";
+import { normalizeJobSource } from "@/lib/job-source";
 import { parseJobLink } from "@/lib/linkedin-url";
 
 export type ParsedJob = {
@@ -114,14 +115,16 @@ export const processJobLink = createServerFn({ method: "POST" })
     (input: {
       url?: string | undefined;
       pastedText?: string | undefined;
+      jobSource?: string | undefined;
       confirmSimilar?: boolean | undefined;
     }) => {
       const url = input?.url?.trim() ?? "";
       const pastedText = input?.pastedText?.trim() ?? "";
+      const jobSource = normalizeJobSource(input?.jobSource);
       if (!url && pastedText.length < 200) {
         throw new Error("Paste the job description (or add a job link).");
       }
-      return { url, pastedText, confirmSimilar: Boolean(input?.confirmSimilar) };
+      return { url, pastedText, jobSource, confirmSimilar: Boolean(input?.confirmSimilar) };
     },
   )
   .handler(async ({ data, context }) => {
@@ -255,7 +258,7 @@ export const processJobLink = createServerFn({ method: "POST" })
         requirements: parsedJob.requirements?.slice(0, 15) ?? [],
         skills: parsedJob.skills?.slice(0, 25) ?? [],
         posted_at: parsedJob.posted_at,
-        source: parsed ? (parsed.isLinkedIn ? "linkedin" : "web") : "pasted",
+        source: data.jobSource ?? (parsed ? (parsed.isLinkedIn ? "linkedin" : "web") : "pasted"),
         match_score: match ? Math.max(0, Math.min(100, Math.round(match.score))) : null,
         match_summary: match?.summary ?? null,
         strengths: match?.strengths?.slice(0, 6) ?? [],

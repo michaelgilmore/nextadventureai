@@ -1,3 +1,9 @@
+# Job source
+
+- [x] Add an optional job source field to the Add Job form.
+- [x] Save the entered source and show it only on job details.
+- [x] Verify source entry, details display, list omission, and reload persistence while signed in.
+
 # Job IDs
 
 - [x] Extract the employer's job ID from newly processed postings.

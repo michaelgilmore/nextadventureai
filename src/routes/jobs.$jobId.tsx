@@ -16,6 +16,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { jobSourceLabel } from "@/lib/job-source";
 import { rescoreJob } from "@/lib/jobs.functions";
 
 export const Route = createFileRoute("/jobs/$jobId")({
@@ -128,6 +129,10 @@ function JobDetail() {
               .join(" · ")}
           </p>
           {data.salary && <p className="mt-1 text-sm text-primary">{data.salary}</p>}
+          <p className="mt-2 text-sm text-muted-foreground">
+            <span className="font-medium text-foreground">Job source:</span>{" "}
+            {jobSourceLabel(data.source)}
+          </p>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <JobFlagButton
               jobId={data.id}

@@ -29,6 +29,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useShowRejectedJobs } from "@/hooks/useShowRejectedJobs";
 import { supabase } from "@/integrations/supabase/client";
 import { filterRejectedJobs } from "@/lib/job-visibility";
+import { JOB_SOURCE_MAX_LENGTH } from "@/lib/job-source";
 import { processJobLink } from "@/lib/jobs.functions";
 
 export const Route = createFileRoute("/")({
@@ -60,6 +61,7 @@ function Home() {
 
   const [url, setUrl] = useState("");
   const [pastedText, setPastedText] = useState("");
+  const [jobSource, setJobSource] = useState("");
   const [needsText, setNeedsText] = useState(false);
   const [sort, setSort] = useState<JobSort>("score");
   const [flaggedOnly, setFlaggedOnly] = useState(false);
@@ -92,7 +94,14 @@ function Home() {
 
   const addJob = useMutation({
     mutationFn: (confirmSimilar: boolean = false) =>
-      process({ data: { url, pastedText: pastedText || undefined, confirmSimilar } }),
+      process({
+        data: {
+          url,
+          pastedText: pastedText || undefined,
+          jobSource: jobSource || undefined,
+          confirmSimilar,
+        },
+      }),
     onSuccess: (result) => {
       if (result.status === "blocked_company") {
         setBlocked(result.company);
@@ -106,6 +115,7 @@ function Home() {
         toast.info("You've already saved this job.");
         setUrl("");
         setPastedText("");
+        setJobSource("");
         setNeedsText(false);
         return;
       }
@@ -121,6 +131,7 @@ function Home() {
       );
       setUrl("");
       setPastedText("");
+      setJobSource("");
       setNeedsText(false);
       queryClient.invalidateQueries({ queryKey: ["jobs"] });
     },
@@ -185,14 +196,33 @@ function Home() {
           )}
         </div>
 
-        <div className="mt-4 space-y-2">
-          <Label htmlFor="job-link">Job link (optional)</Label>
-          <Input
-            id="job-link"
-            placeholder="https://www.linkedin.com/jobs/view/4012345678/"
-            value={url}
-            onChange={(event) => setUrl(event.target.value)}
-          />
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="space-y-2">
+            <Label htmlFor="job-link">Job link (optional)</Label>
+            <Input
+              id="job-link"
+              placeholder="https://www.linkedin.com/jobs/view/4012345678/"
+              value={url}
+              onChange={(event) => setUrl(event.target.value)}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label htmlFor="job-source">Job source (optional)</Label>
+            <Input
+              id="job-source"
+              list="job-source-suggestions"
+              maxLength={JOB_SOURCE_MAX_LENGTH}
+              placeholder="LinkedIn, Wellfound, company website…"
+              value={jobSource}
+              onChange={(event) => setJobSource(event.target.value)}
+            />
+            <datalist id="job-source-suggestions">
+              <option value="LinkedIn" />
+              <option value="Wellfound" />
+              <option value="Indeed" />
+              <option value="Company website" />
+            </datalist>
+          </div>
         </div>
 
         <Button
