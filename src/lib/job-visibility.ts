@@ -1,6 +1,13 @@
+const REJECTED_JOB_STATUSES = new Set([
+  "rejected",
+  "application rejected",
+  "interview rejected",
+  "not a fit",
+]);
+
 export function filterRejectedJobs<T extends { status: string }>(
   jobs: T[],
   showRejected: boolean,
 ): T[] {
-  return showRejected ? jobs : jobs.filter((job) => job.status !== "rejected");
+  return showRejected ? jobs : jobs.filter((job) => !REJECTED_JOB_STATUSES.has(job.status));
 }

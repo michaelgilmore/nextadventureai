@@ -11,11 +11,19 @@ export const JOB_STATUSES = [
   "interviewing",
   "offer",
   "rejected",
+  "application rejected",
+  "interview rejected",
   "not a fit",
 ] as const;
 
+const STATUS_LABELS: Record<string, string> = {
+  "application rejected": "Application Rejected",
+  "interview rejected": "Interview Rejected",
+  "not a fit": "Not a Fit",
+};
+
 export function statusLabel(status: string) {
-  return status === "not a fit" ? "Not a fit" : status.charAt(0).toUpperCase() + status.slice(1);
+  return STATUS_LABELS[status] ?? status.charAt(0).toUpperCase() + status.slice(1);
 }
 
 export function ShowRejectedToggle({
