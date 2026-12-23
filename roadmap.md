@@ -3,6 +3,7 @@
 - [x] Add an optional job source field to the Add Job form.
 - [x] Save the entered source and show it only on job details.
 - [x] Verify source entry, details display, list omission, and reload persistence while signed in.
+- [x] Make job source editable on job details and verify saving, canceling, and reload persistence.
 
 # Job IDs
 

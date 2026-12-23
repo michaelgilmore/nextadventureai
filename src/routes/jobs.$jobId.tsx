@@ -9,6 +9,7 @@ import { GenerateDocButtons } from "@/components/GenerateDocButtons";
 import { JobContacts } from "@/components/JobContacts";
 import { EditableJobExternalId } from "@/components/JobExternalId";
 import { JobFlagButton } from "@/components/JobFlag";
+import { EditableJobSource } from "@/components/JobSource";
 import { JobStatusSelect } from "@/components/JobStatus";
 import { JobStatusDates } from "@/components/JobStatusDates";
 import { SentDocUploads } from "@/components/SentDocUploads";
@@ -16,7 +17,6 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
-import { jobSourceLabel } from "@/lib/job-source";
 import { rescoreJob } from "@/lib/jobs.functions";
 
 export const Route = createFileRoute("/jobs/$jobId")({
@@ -129,10 +129,7 @@ function JobDetail() {
               .join(" · ")}
           </p>
           {data.salary && <p className="mt-1 text-sm text-primary">{data.salary}</p>}
-          <p className="mt-2 text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">Job source:</span>{" "}
-            {jobSourceLabel(data.source)}
-          </p>
+          <EditableJobSource jobId={data.id} value={data.source} />
           <div className="mt-4 flex flex-wrap items-center gap-2">
             <JobFlagButton
               jobId={data.id}
