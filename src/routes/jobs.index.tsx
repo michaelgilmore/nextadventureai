@@ -5,6 +5,7 @@ import { useState } from "react";
 
 import { AppShell, ScoreDial } from "@/components/AppShell";
 import { JobDates } from "@/components/JobDates";
+import { JobExternalId } from "@/components/JobExternalId";
 import { FlaggedOnlyToggle, JobFlagButton } from "@/components/JobFlag";
 import { JobSortSelect, sortJobs, type JobSort } from "@/components/JobSort";
 import { JobStatusSelect, ShowRejectedToggle, jobStatusTileStyle } from "@/components/JobStatus";
@@ -137,13 +138,16 @@ function JobsList() {
             <ScoreDial score={job.match_score} />
             <JobFlagButton jobId={job.id} flagged={job.is_flagged} />
             <div className="min-w-0 flex-1">
-              <Link
-                to="/jobs/$jobId"
-                params={{ jobId: job.id }}
-                className="font-display text-lg font-semibold hover:text-primary"
-              >
-                {job.title ?? "Untitled role"}
-              </Link>
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+                <Link
+                  to="/jobs/$jobId"
+                  params={{ jobId: job.id }}
+                  className="font-display text-lg font-semibold hover:text-primary"
+                >
+                  {job.title ?? "Untitled role"}
+                </Link>
+                <JobExternalId value={job.external_job_id} />
+              </div>
               <p className="truncate text-sm text-muted-foreground">
                 {[job.company, job.location, job.workplace_type].filter(Boolean).join(" · ")}
               </p>

@@ -1,10 +1,12 @@
 import { createServerFn } from "@tanstack/react-start";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { normalizeExternalJobId } from "@/lib/job-external-id";
 import { parseJobLink } from "@/lib/linkedin-url";
 
 export type ParsedJob = {
   title: string | null;
+  external_job_id: string | null;
   company: string | null;
   location: string | null;
   workplace_type: string | null;
@@ -26,7 +28,8 @@ export type MatchResult = {
 
 const PARSE_SYSTEM = `You extract structured data from a job posting.
 Return ONLY JSON with these keys:
-{"title":string|null,"company":string|null,"location":string|null,"workplace_type":"remote"|"hybrid"|"on-site"|null,"employment_type":string|null,"seniority":string|null,"salary":string|null,"description":string,"requirements":string[],"skills":string[],"posted_at":string|null}
+{"title":string|null,"external_job_id":string|null,"company":string|null,"location":string|null,"workplace_type":"remote"|"hybrid"|"on-site"|null,"employment_type":string|null,"seniority":string|null,"salary":string|null,"description":string,"requirements":string[],"skills":string[],"posted_at":string|null}
+"external_job_id" is the employer's own job or requisition ID explicitly stated in the posting text. Never use the numeric LinkedIn ID from the job link. Use null when no employer job ID is stated.
 "description" is a clean 2-4 paragraph summary of the role. Keep requirements short bullet phrases (max 12). Keep skills to concrete skills/tools (max 20). Use null when unknown. Never invent facts.`;
 
 const SCORE_SYSTEM = `You are a careful technical recruiter. Compare a candidate resume to a job posting.
@@ -194,9 +197,7 @@ export const processJobLink = createServerFn({ method: "POST" })
           review.rating === 4
             ? "4/4 (FAVORITE company). Give this role meaningful preference in the score."
             : "3/4 (leaning towards this company). Give this role a modest preference in the score."
-        }${
-          review.description ? ` Candidate's notes: ${review.description.slice(0, 1500)}` : ""
-        }`;
+        }${review.description ? ` Candidate's notes: ${review.description.slice(0, 1500)}` : ""}`;
       }
     }
 
@@ -228,7 +229,10 @@ export const processJobLink = createServerFn({ method: "POST" })
           "; ",
         )}\nSkills: ${parsedJob.skills.join("; ")}\n\nDescription:\n${(
           parsedJob.description ?? sourceText
-        ).slice(0, 8000)}\n\nCANDIDATE RESUME\n${resume.content_text.slice(0, 12000)}${goalsBlock}${companyNote}`,
+        ).slice(
+          0,
+          8000,
+        )}\n\nCANDIDATE RESUME\n${resume.content_text.slice(0, 12000)}${goalsBlock}${companyNote}`,
       });
     }
 
@@ -240,6 +244,7 @@ export const processJobLink = createServerFn({ method: "POST" })
         canonical_url: canonicalUrl,
         linkedin_job_id: linkedinJobId,
         title: parsedJob.title,
+        external_job_id: normalizeExternalJobId(parsedJob.external_job_id),
         company: parsedJob.company,
         location: parsedJob.location,
         workplace_type: parsedJob.workplace_type,
@@ -255,7 +260,7 @@ export const processJobLink = createServerFn({ method: "POST" })
         match_summary: match?.summary ?? null,
         strengths: match?.strengths?.slice(0, 6) ?? [],
         gaps: match?.gaps?.slice(0, 6) ?? [],
-        scored_resume_id: match ? resume?.id ?? null : null,
+        scored_resume_id: match ? (resume?.id ?? null) : null,
       })
       .select("*")
       .single();

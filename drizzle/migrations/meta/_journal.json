@@ -92,6 +92,13 @@
       "when": 1798041589263,
       "tag": "0012_create_job_contacts",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1798046327924,
+      "tag": "0013_add_employer_job_id",
+      "breakpoints": true
     }
   ]
 }

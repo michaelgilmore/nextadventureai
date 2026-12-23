@@ -129,6 +129,7 @@ export type Database = {
           created_at: string
           description: string | null
           employment_type: string | null
+          external_job_id: string | null
           gaps: string[]
           id: string
           is_active: boolean
@@ -162,6 +163,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           employment_type?: string | null
+          external_job_id?: string | null
           gaps?: string[]
           id?: string
           is_active?: boolean
@@ -194,6 +196,7 @@ export type Database = {
           created_at?: string
           description?: string | null
           employment_type?: string | null
+          external_job_id?: string | null
           gaps?: string[]
           id?: string
           is_active?: boolean

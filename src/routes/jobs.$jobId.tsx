@@ -7,6 +7,7 @@ import { ArrowLeft, ExternalLink, RefreshCw, Trash2, Wand2 } from "lucide-react"
 import { AppShell, ScoreDial } from "@/components/AppShell";
 import { GenerateDocButtons } from "@/components/GenerateDocButtons";
 import { JobContacts } from "@/components/JobContacts";
+import { EditableJobExternalId } from "@/components/JobExternalId";
 import { JobFlagButton } from "@/components/JobFlag";
 import { JobStatusSelect } from "@/components/JobStatus";
 import { JobStatusDates } from "@/components/JobStatusDates";
@@ -94,7 +95,10 @@ function JobDetail() {
         <ScoreDial score={data.match_score} size={96} />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <h1 className="text-2xl font-semibold">{data.title ?? "Untitled role"}</h1>
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-2">
+              <h1 className="text-2xl font-semibold">{data.title ?? "Untitled role"}</h1>
+              <EditableJobExternalId jobId={data.id} value={data.external_job_id} />
+            </div>
             <div className="flex flex-col items-end gap-3">
               <div className="flex flex-wrap gap-2">
                 <Button asChild size="sm" variant="secondary">

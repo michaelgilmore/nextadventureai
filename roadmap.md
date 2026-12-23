@@ -1,3 +1,9 @@
+# Job IDs
+
+- [x] Extract the employer's job ID from newly processed postings.
+- [x] Show available job IDs beside titles on both job lists.
+- [x] Add, edit, and clear the job ID on job details; signed-in verification confirms extraction, display, editing, clearing, and reload persistence.
+
 # Job contacts
 
 - [x] Add private named contacts with role labels to each job.
