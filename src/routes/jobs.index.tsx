@@ -16,7 +16,7 @@ import { Switch } from "@/components/ui/switch";
 import { useAuth } from "@/hooks/useAuth";
 import { useShowRejectedJobs } from "@/hooks/useShowRejectedJobs";
 import { supabase } from "@/integrations/supabase/client";
-import { filterRejectedJobs } from "@/lib/job-visibility";
+import { countFlaggedJobs, filterRejectedJobs } from "@/lib/job-visibility";
 
 export const Route = createFileRoute("/jobs/")({
   head: () => ({
@@ -81,6 +81,7 @@ function JobsList() {
 
   const all = jobs.data ?? [];
   const statusVisibleJobs = filterRejectedJobs(all, showRejected);
+  const flaggedJobCount = countFlaggedJobs(statusVisibleJobs);
   const visible = sortJobs(
     statusVisibleJobs.filter(
       (job) =>
@@ -106,6 +107,8 @@ function JobsList() {
           <JobSortSelect value={sort} onChange={setSort} />
           <FlaggedOnlyToggle flaggedOnly={flaggedOnly} onChange={setFlaggedOnly} />
           <ShowRejectedToggle showRejected={showRejected} onChange={setShowRejected} />
+          <span className="text-sm text-muted-foreground">{flaggedJobCount} flagged</span>
+          <span className="text-sm text-muted-foreground">{statusVisibleJobs.length} saved</span>
           <div className="flex gap-1 rounded-lg border border-border/70 p-1">
             {FILTERS.map((option) => (
               <Button

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { filterRejectedJobs } from "./job-visibility";
+import { countFlaggedJobs, filterRejectedJobs } from "./job-visibility";
 
 const jobs = [
   { id: "saved", status: "saved" },
@@ -25,5 +25,16 @@ describe("filterRejectedJobs", () => {
 
     expect(visibleJobs.map((job) => job.id)).toEqual(jobs.map((job) => job.id));
     expect(visibleJobs).toHaveLength(jobs.length);
+  });
+
+  it("counts flagged jobs among the jobs shown by the closed-jobs setting", () => {
+    const flaggedJobs = [
+      { status: "saved", is_flagged: true },
+      { status: "applied", is_flagged: false },
+      { status: "rejected", is_flagged: true },
+    ];
+
+    expect(countFlaggedJobs(filterRejectedJobs(flaggedJobs, false))).toBe(1);
+    expect(countFlaggedJobs(filterRejectedJobs(flaggedJobs, true))).toBe(2);
   });
 });

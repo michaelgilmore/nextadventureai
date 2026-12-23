@@ -12,3 +12,7 @@ export function filterRejectedJobs<T extends { status: string }>(
 ): T[] {
   return showRejected ? jobs : jobs.filter((job) => !REJECTED_JOB_STATUSES.has(job.status));
 }
+
+export function countFlaggedJobs<T extends { is_flagged: boolean }>(jobs: T[]): number {
+  return jobs.filter((job) => job.is_flagged).length;
+}
