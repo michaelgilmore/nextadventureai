@@ -3,6 +3,7 @@ const REJECTED_JOB_STATUSES = new Set([
   "application rejected",
   "interview rejected",
   "not a fit",
+  "position filled",
 ]);
 
 export function filterRejectedJobs<T extends { status: string }>(

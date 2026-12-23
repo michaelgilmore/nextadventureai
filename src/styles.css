@@ -85,6 +85,7 @@
   --status-applied: oklch(0.78 0.13 220);
   --status-interviewing: oklch(0.76 0.14 310);
   --status-offer: oklch(0.8 0.17 155);
+  --status-position-filled: oklch(0.74 0.04 260);
   --status-rejected: oklch(0.7 0.2 20);
   --status-application-rejected: oklch(0.75 0.16 40);
   --status-interview-rejected: oklch(0.72 0.17 350);

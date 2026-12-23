@@ -10,6 +10,7 @@ export const JOB_STATUSES = [
   "applied",
   "interviewing",
   "offer",
+  "position filled",
   "rejected",
   "application rejected",
   "interview rejected",
@@ -17,6 +18,7 @@ export const JOB_STATUSES = [
 ] as const;
 
 const STATUS_LABELS: Record<string, string> = {
+  "position filled": "Position Filled",
   "application rejected": "Application Rejected",
   "interview rejected": "Interview Rejected",
   "not a fit": "Not a Fit",
@@ -33,6 +35,7 @@ const STATUS_COLORS: Record<JobStatus, string> = {
   applied: "var(--status-applied)",
   interviewing: "var(--status-interviewing)",
   offer: "var(--status-offer)",
+  "position filled": "var(--status-position-filled)",
   rejected: "var(--status-rejected)",
   "application rejected": "var(--status-application-rejected)",
   "interview rejected": "var(--status-interview-rejected)",
@@ -64,7 +67,7 @@ export function ShowRejectedToggle({
         onCheckedChange={(checked) => onChange(checked === true)}
       />
       <Label htmlFor={id} className="cursor-pointer text-sm text-muted-foreground">
-        Show rejected
+        Show closed jobs
       </Label>
     </div>
   );

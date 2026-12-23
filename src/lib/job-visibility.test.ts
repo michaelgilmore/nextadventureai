@@ -9,14 +9,15 @@ const jobs = [
   { id: "application-rejected", status: "application rejected" },
   { id: "interview-rejected", status: "interview rejected" },
   { id: "not-a-fit", status: "not a fit" },
+  { id: "position-filled", status: "position filled" },
 ];
 
 describe("filterRejectedJobs", () => {
-  it("hides every rejection-related status while preserving active statuses", () => {
+  it("hides every closed status while preserving active statuses", () => {
     expect(filterRejectedJobs(jobs, false).map((job) => job.id)).toEqual(["saved", "applied"]);
   });
 
-  it("includes every status when the user chooses to show rejected jobs", () => {
+  it("includes every status when the user chooses to show closed jobs", () => {
     expect(filterRejectedJobs(jobs, true).map((job) => job.id)).toEqual(jobs.map((job) => job.id));
   });
 });
