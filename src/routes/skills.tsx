@@ -8,8 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useAuth } from "@/hooks/useAuth";
 import { supabase } from "@/integrations/supabase/client";
+import { filterJobsAboveScore } from "@/lib/skill-stats";
 
 const MIN_SKILL_COUNT = 3;
+const SCORE_FILTER_OPTIONS = Array.from({ length: 21 }, (_, index) => index * 5);
 
 export const Route = createFileRoute("/skills")({
   head: () => ({
@@ -18,12 +20,12 @@ export const Route = createFileRoute("/skills")({
       {
         name: "description",
         content:
-          "See which skills your active job postings ask for most, so you know what to learn and highlight next.",
+          "See which skills your highest-scoring job postings ask for most, so you know what to learn and highlight next.",
       },
       { property: "og:title", content: "Skill statistics — NextAdventureAI" },
       {
         property: "og:description",
-        content: "How often each skill appears across the jobs you're actively considering.",
+        content: "How often each skill appears across jobs above your selected match score.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -38,6 +40,7 @@ function SkillStats() {
   const [editing, setEditing] = useState<string | null>(null);
   const [newSkill, setNewSkill] = useState("");
   const [customLabel, setCustomLabel] = useState("");
+  const [scoreThreshold, setScoreThreshold] = useState(0);
 
   const jobs = useQuery({
     queryKey: ["jobs", user?.id],
@@ -69,10 +72,10 @@ function SkillStats() {
     );
   }
 
-  const active = (jobs.data ?? []).filter((job) => job.is_active);
+  const selectedJobs = filterJobsAboveScore(jobs.data ?? [], scoreThreshold);
 
   const counts = new Map<string, { label: string; count: number }>();
-  for (const job of active) {
+  for (const job of selectedJobs) {
     const seen = new Set<string>();
     for (const raw of job.skills ?? []) {
       const label = raw.trim();
@@ -100,20 +103,34 @@ function SkillStats() {
 
   return (
     <AppShell>
-      <h1 className="text-2xl font-semibold">Skill statistics</h1>
-      <p className="mt-1 text-sm text-muted-foreground">
-        Based on {active.length} active {active.length === 1 ? "job" : "jobs"}. Switch a job to
-        inactive on the{" "}
-        <Link to="/jobs" className="text-primary hover:underline">
-          jobs page
-        </Link>{" "}
-        to leave it out.
-      </p>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">Skill statistics</h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Based on {selectedJobs.length} {selectedJobs.length === 1 ? "job" : "jobs"} with a match
+            score above {scoreThreshold}.
+          </p>
+        </div>
+        <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          Score above
+          <select
+            className="rounded-md border border-input bg-secondary px-2 py-1 text-sm text-foreground"
+            value={scoreThreshold}
+            onChange={(event) => setScoreThreshold(Number(event.target.value))}
+          >
+            {SCORE_FILTER_OPTIONS.map((score) => (
+              <option key={score} value={score}>
+                {score}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-4">
         <div className="panel p-5">
-          <p className="text-sm text-muted-foreground">Active jobs</p>
-          <p className="font-display text-3xl font-semibold">{active.length}</p>
+          <p className="text-sm text-muted-foreground">Jobs included</p>
+          <p className="font-display text-3xl font-semibold">{selectedJobs.length}</p>
         </div>
         <div className="panel p-5">
           <p className="text-sm text-muted-foreground">Skills shown</p>
@@ -187,7 +204,7 @@ function SkillStats() {
                     {LEVEL_LABELS[s.level]} → target {LEVEL_LABELS[s.target_level]}
                   </span>
                   <span className="ml-auto text-xs text-muted-foreground">
-                    {(counts.get(s.skill_key)?.count ?? 0)} active{" "}
+                    {counts.get(s.skill_key)?.count ?? 0}{" "}
                     {counts.get(s.skill_key)?.count === 1 ? "job" : "jobs"}
                   </span>
                 </button>
@@ -201,14 +218,16 @@ function SkillStats() {
       </section>
 
       <section className="panel mt-6 p-6">
-        <h2 className="text-lg font-semibold">Skills across your active jobs</h2>
+        <h2 className="text-lg font-semibold">Skills across your selected jobs</h2>
         {ranked.length === 0 ? (
           <p className="mt-3 text-sm text-muted-foreground">
             {hidden > 0
               ? `No skill has been asked for ${MIN_SKILL_COUNT} times yet — ${hidden} ${
                   hidden === 1 ? "skill is" : "skills are"
                 } still waiting for more jobs to request them.`
-              : "No skills yet — save and process a job posting to start building statistics."}
+              : selectedJobs.length === 0 && (jobs.data ?? []).length > 0
+                ? `No jobs have a match score above ${scoreThreshold}. Lower the score filter to include more jobs.`
+                : "No skills yet — save and process a job posting to start building statistics."}
           </p>
         ) : (
           <ul className="mt-5 space-y-3">
@@ -226,8 +245,8 @@ function SkillStats() {
                       />
                     </div>
                     <span className="w-24 shrink-0 text-right text-sm text-muted-foreground">
-                      {skill.count} of {active.length} (
-                      {Math.round((skill.count / Math.max(active.length, 1)) * 100)}%)
+                      {skill.count} of {selectedJobs.length} (
+                      {Math.round((skill.count / Math.max(selectedJobs.length, 1)) * 100)}%)
                     </span>
                     <button
                       type="button"
@@ -258,8 +277,8 @@ function SkillStats() {
         )}
         {hidden > 0 && ranked.length > 0 && (
           <p className="mt-5 border-t border-border pt-4 text-sm text-muted-foreground">
-            {hidden} {hidden === 1 ? "skill that appears" : "skills that appear"} only once or
-            twice {hidden === 1 ? "is" : "are"} hidden — {hidden === 1 ? "it" : "they"}{" "}
+            {hidden} {hidden === 1 ? "skill that appears" : "skills that appear"} only once or twice{" "}
+            {hidden === 1 ? "is" : "are"} hidden — {hidden === 1 ? "it" : "they"}{" "}
             {hidden === 1 ? "stays" : "stay"} saved and {hidden === 1 ? "appears" : "appear"} here
             once {MIN_SKILL_COUNT} jobs ask for {hidden === 1 ? "it" : "them"}.
           </p>
