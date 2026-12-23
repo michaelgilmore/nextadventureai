@@ -1,3 +1,9 @@
+# Job contacts
+
+- [x] Add private named contacts with role labels to each job.
+- [x] Add, edit, and delete contacts on job details.
+- [x] Verify contact changes and reload persistence while signed in.
+
 # Job-based tailoring
 
 - [x] Add optional tailoring information; tests and signed-in generation confirm it is considered in the displayed resume and DOCX download.

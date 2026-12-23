@@ -6,6 +6,7 @@ import { ArrowLeft, ExternalLink, RefreshCw, Trash2, Wand2 } from "lucide-react"
 
 import { AppShell, ScoreDial } from "@/components/AppShell";
 import { GenerateDocButtons } from "@/components/GenerateDocButtons";
+import { JobContacts } from "@/components/JobContacts";
 import { JobFlagButton } from "@/components/JobFlag";
 import { JobStatusSelect } from "@/components/JobStatus";
 import { JobStatusDates } from "@/components/JobStatusDates";
@@ -167,6 +168,8 @@ function JobDetail() {
           />
         </div>
       </section>
+
+      <JobContacts jobId={data.id} />
 
       {data.match_summary && (
         <section className="panel mt-6 p-6">

@@ -85,6 +85,13 @@
       "when": 1798040685991,
       "tag": "0011_track_job_status_dates",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1798041589263,
+      "tag": "0012_create_job_contacts",
+      "breakpoints": true
     }
   ]
 }
