@@ -5,6 +5,7 @@ import { countFlaggedJobs, filterRejectedJobs } from "./job-visibility";
 const jobs = [
   { id: "saved", status: "saved" },
   { id: "applied", status: "applied" },
+  { id: "inactive", status: "inactive" },
   { id: "rejected", status: "rejected" },
   { id: "application-rejected", status: "application rejected" },
   { id: "interview-rejected", status: "interview rejected" },
@@ -16,8 +17,8 @@ describe("filterRejectedJobs", () => {
   it("hides every closed status and excludes them from the count", () => {
     const visibleJobs = filterRejectedJobs(jobs, false);
 
-    expect(visibleJobs.map((job) => job.id)).toEqual(["saved", "applied"]);
-    expect(visibleJobs).toHaveLength(2);
+    expect(visibleJobs.map((job) => job.id)).toEqual(["saved", "applied", "inactive"]);
+    expect(visibleJobs).toHaveLength(3);
   });
 
   it("includes every status and counts all jobs when the user chooses to show closed jobs", () => {
