@@ -13,11 +13,17 @@ const jobs = [
 ];
 
 describe("filterRejectedJobs", () => {
-  it("hides every closed status while preserving active statuses", () => {
-    expect(filterRejectedJobs(jobs, false).map((job) => job.id)).toEqual(["saved", "applied"]);
+  it("hides every closed status and excludes them from the count", () => {
+    const visibleJobs = filterRejectedJobs(jobs, false);
+
+    expect(visibleJobs.map((job) => job.id)).toEqual(["saved", "applied"]);
+    expect(visibleJobs).toHaveLength(2);
   });
 
-  it("includes every status when the user chooses to show closed jobs", () => {
-    expect(filterRejectedJobs(jobs, true).map((job) => job.id)).toEqual(jobs.map((job) => job.id));
+  it("includes every status and counts all jobs when the user chooses to show closed jobs", () => {
+    const visibleJobs = filterRejectedJobs(jobs, true);
+
+    expect(visibleJobs.map((job) => job.id)).toEqual(jobs.map((job) => job.id));
+    expect(visibleJobs).toHaveLength(jobs.length);
   });
 });

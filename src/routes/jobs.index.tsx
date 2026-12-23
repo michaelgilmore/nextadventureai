@@ -78,14 +78,12 @@ function JobsList() {
   }
 
   const all = jobs.data ?? [];
+  const statusVisibleJobs = filterRejectedJobs(all, showRejected);
   const visible = sortJobs(
-    filterRejectedJobs(
-      all.filter(
-        (job) =>
-          (filter === "all" ? true : filter === "active" ? job.is_active : !job.is_active) &&
-          (!flaggedOnly || job.is_flagged),
-      ),
-      showRejected,
+    statusVisibleJobs.filter(
+      (job) =>
+        (filter === "all" ? true : filter === "active" ? job.is_active : !job.is_active) &&
+        (!flaggedOnly || job.is_flagged),
     ),
     sort,
   );
@@ -96,8 +94,8 @@ function JobsList() {
         <div>
           <h1 className="text-2xl font-semibold">Jobs you're considering</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            {all.filter((job) => job.is_active).length} active of {all.length} saved. Only active
-            roles count towards your skill statistics.
+            {statusVisibleJobs.filter((job) => job.is_active).length} active of{" "}
+            {statusVisibleJobs.length} saved. Only active roles count towards your skill statistics.
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-3">

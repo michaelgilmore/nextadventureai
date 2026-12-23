@@ -76,11 +76,9 @@ function Home() {
       return data;
     },
   });
+  const statusVisibleJobs = filterRejectedJobs(jobs.data ?? [], showRejected);
   const sortedJobs = sortJobs(
-    filterRejectedJobs(
-      (jobs.data ?? []).filter((job) => !flaggedOnly || job.is_flagged),
-      showRejected,
-    ),
+    statusVisibleJobs.filter((job) => !flaggedOnly || job.is_flagged),
     sort,
   );
 
@@ -212,7 +210,7 @@ function Home() {
           <JobSortSelect value={sort} onChange={setSort} />
           <FlaggedOnlyToggle flaggedOnly={flaggedOnly} onChange={setFlaggedOnly} />
           <ShowRejectedToggle showRejected={showRejected} onChange={setShowRejected} />
-          <span className="text-sm text-muted-foreground">{jobs.data?.length ?? 0} saved</span>
+          <span className="text-sm text-muted-foreground">{statusVisibleJobs.length} saved</span>
         </div>
       </div>
 
