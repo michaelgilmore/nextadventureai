@@ -71,6 +71,13 @@
       "when": 1794755887749,
       "tag": "0009_add_company_website",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798035914932,
+      "tag": "0010_add_job_application_date",
+      "breakpoints": true
     }
   ]
 }

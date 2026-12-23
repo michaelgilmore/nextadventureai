@@ -125,7 +125,7 @@ export const Route = createFileRoute("/api/chat")({
             sendReasoning: true,
             onFinish: async ({ messages: finalMessages }) => {
               const update: Database["public"]["Tables"]["chat_threads"]["Update"] = {
-                messages: finalMessages as unknown as Json,
+                messages: finalMessages as unknown as NonNullable<Json>,
                 updated_at: new Date().toISOString(),
               };
               if (thread.title === "New chat" && firstText) update.title = firstText.slice(0, 60);

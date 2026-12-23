@@ -1,9 +1,10 @@
 import { cn } from "@/lib/utils";
 
-export type JobSort = "newest" | "score" | "location" | "title" | "company";
+export type JobSort = "newest" | "applied" | "score" | "location" | "title" | "company";
 
 export const JOB_SORT_OPTIONS: { value: JobSort; label: string }[] = [
-  { value: "newest", label: "Newest first" },
+  { value: "newest", label: "Date entered" },
+  { value: "applied", label: "Date applied" },
   { value: "score", label: "Score" },
   { value: "location", label: "Location" },
   { value: "title", label: "Job title" },
@@ -16,6 +17,7 @@ type SortableJob = {
   title: string | null;
   company: string | null;
   created_at: string;
+  applied_on: string | null;
 };
 
 function lastValue<T extends string | number>(value: T | null | undefined): T | null {
@@ -64,6 +66,17 @@ export function sortJobs<T extends SortableJob>(jobs: T[], sort: JobSort): T[] {
         if (companyA === null) return 1;
         if (companyB === null) return -1;
         return companyA.localeCompare(companyB);
+      });
+      break;
+    case "applied":
+      sorted.sort((a, b) => {
+        const appliedA = lastValue(a.applied_on);
+        const appliedB = lastValue(b.applied_on);
+        // Most recent application first; undated applications sink to the bottom.
+        if (appliedA === null && appliedB === null) return 0;
+        if (appliedA === null) return 1;
+        if (appliedB === null) return -1;
+        return appliedB.localeCompare(appliedA);
       });
       break;
     default:

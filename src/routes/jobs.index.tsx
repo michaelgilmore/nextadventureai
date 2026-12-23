@@ -4,6 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { useState } from "react";
 
 import { AppShell, ScoreDial } from "@/components/AppShell";
+import { JobDates } from "@/components/JobDates";
 import { FlaggedOnlyToggle, JobFlagButton } from "@/components/JobFlag";
 import { JobSortSelect, sortJobs, type JobSort } from "@/components/JobSort";
 import { JobStatusSelect, ShowRejectedToggle } from "@/components/JobStatus";
@@ -153,6 +154,12 @@ function JobsList() {
                   </Badge>
                 ))}
               </div>
+              <JobDates
+                jobId={job.id}
+                jobTitle={job.title ?? "Untitled role"}
+                enteredAt={job.created_at}
+                appliedOn={job.applied_on}
+              />
             </div>
             <div className="flex shrink-0 flex-col items-end gap-2">
               <label className="flex items-center gap-2 text-xs text-muted-foreground">
