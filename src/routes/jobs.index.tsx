@@ -7,7 +7,7 @@ import { AppShell, ScoreDial } from "@/components/AppShell";
 import { JobDates } from "@/components/JobDates";
 import { FlaggedOnlyToggle, JobFlagButton } from "@/components/JobFlag";
 import { JobSortSelect, sortJobs, type JobSort } from "@/components/JobSort";
-import { JobStatusSelect, ShowRejectedToggle } from "@/components/JobStatus";
+import { JobStatusSelect, ShowRejectedToggle, jobStatusTileStyle } from "@/components/JobStatus";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -132,7 +132,9 @@ function JobsList() {
         {visible.map((job) => (
           <div
             key={job.id}
-            className={`panel flex items-center gap-5 p-5 ${job.is_active ? "" : "opacity-60"}`}
+            className={`panel job-status-tile flex items-center gap-5 p-5 ${job.is_active ? "" : "opacity-60"}`}
+            style={jobStatusTileStyle(job.status)}
+            data-job-status={job.status}
           >
             <ScoreDial score={job.match_score} />
             <JobFlagButton jobId={job.id} flagged={job.is_flagged} />

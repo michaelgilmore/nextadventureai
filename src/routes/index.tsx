@@ -8,7 +8,7 @@ import { ArrowRight, Compass, ExternalLink, Sparkles } from "lucide-react";
 import { AppShell, ScoreDial } from "@/components/AppShell";
 import { FlaggedOnlyToggle, JobFlagButton } from "@/components/JobFlag";
 import { JobSortSelect, sortJobs, type JobSort } from "@/components/JobSort";
-import { JobStatusSelect, ShowRejectedToggle } from "@/components/JobStatus";
+import { JobStatusSelect, ShowRejectedToggle, jobStatusTileStyle } from "@/components/JobStatus";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -229,7 +229,12 @@ function Home() {
         )}
 
         {sortedJobs.map((job) => (
-          <div key={job.id} className="panel flex items-center gap-5 p-5">
+          <div
+            key={job.id}
+            className="panel job-status-tile flex items-center gap-5 p-5"
+            style={jobStatusTileStyle(job.status)}
+            data-job-status={job.status}
+          >
             <ScoreDial score={job.match_score} />
             <JobFlagButton jobId={job.id} flagged={job.is_flagged} />
             <div className="min-w-0 flex-1">

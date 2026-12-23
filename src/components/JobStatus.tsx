@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { useId } from "react";
+import { useId, type CSSProperties } from "react";
 
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
@@ -24,6 +24,27 @@ const STATUS_LABELS: Record<string, string> = {
 
 export function statusLabel(status: string) {
   return STATUS_LABELS[status] ?? status.charAt(0).toUpperCase() + status.slice(1);
+}
+
+type JobStatus = (typeof JOB_STATUSES)[number];
+
+const STATUS_COLORS: Record<JobStatus, string> = {
+  saved: "var(--status-saved)",
+  applied: "var(--status-applied)",
+  interviewing: "var(--status-interviewing)",
+  offer: "var(--status-offer)",
+  rejected: "var(--status-rejected)",
+  "application rejected": "var(--status-application-rejected)",
+  "interview rejected": "var(--status-interview-rejected)",
+  "not a fit": "var(--status-not-fit)",
+};
+
+export function jobStatusColor(status: string) {
+  return STATUS_COLORS[status as JobStatus] ?? STATUS_COLORS.saved;
+}
+
+export function jobStatusTileStyle(status: string): CSSProperties {
+  return { "--job-status-color": jobStatusColor(status) } as CSSProperties;
 }
 
 export function ShowRejectedToggle({
@@ -61,20 +82,38 @@ export function JobStatusSelect({
 }) {
   const queryClient = useQueryClient();
 
+  const color = jobStatusColor(value);
+
   return (
-    <select
-      className="rounded-md border border-input bg-secondary px-2 py-1 text-sm"
-      value={value}
-      onChange={async (event) => {
-        await supabase.from("jobs").update({ status: event.target.value }).eq("id", jobId);
-        for (const key of invalidateKeys) queryClient.invalidateQueries({ queryKey: key });
-      }}
-    >
-      {JOB_STATUSES.map((status) => (
-        <option key={status} value={status}>
-          {statusLabel(status)}
-        </option>
-      ))}
-    </select>
+    <div className="relative inline-flex items-center">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute left-2.5 size-2 rounded-full"
+        style={{ backgroundColor: color, boxShadow: `0 0 8px ${color}` }}
+      />
+      <select
+        aria-label="Job status"
+        className="rounded-md border bg-secondary py-1 pl-7 pr-2 text-sm font-medium transition-colors"
+        style={{
+          borderColor: `color-mix(in oklch, ${color} 70%, var(--color-input))`,
+          color,
+        }}
+        value={value}
+        onChange={async (event) => {
+          await supabase.from("jobs").update({ status: event.target.value }).eq("id", jobId);
+          for (const key of invalidateKeys) queryClient.invalidateQueries({ queryKey: key });
+        }}
+      >
+        {JOB_STATUSES.map((status) => (
+          <option
+            key={status}
+            value={status}
+            style={{ backgroundColor: "var(--color-secondary)", color: jobStatusColor(status) }}
+          >
+            {statusLabel(status)}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }

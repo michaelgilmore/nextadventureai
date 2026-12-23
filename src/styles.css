@@ -81,6 +81,14 @@
   --sidebar-accent-foreground: oklch(0.95 0.008 250);
   --sidebar-border: oklch(0.33 0.028 256);
   --sidebar-ring: oklch(0.84 0.155 84);
+  --status-saved: oklch(0.75 0.07 250);
+  --status-applied: oklch(0.78 0.13 220);
+  --status-interviewing: oklch(0.76 0.14 310);
+  --status-offer: oklch(0.8 0.17 155);
+  --status-rejected: oklch(0.7 0.2 20);
+  --status-application-rejected: oklch(0.75 0.16 40);
+  --status-interview-rejected: oklch(0.72 0.17 350);
+  --status-not-fit: oklch(0.8 0.13 75);
 }
 
 .dark {
@@ -119,12 +127,19 @@
   box-shadow: var(--shadow-panel);
 }
 
+@utility job-status-tile {
+  border-right-width: 2px;
+  border-bottom-width: 2px;
+  border-right-color: color-mix(in oklch, var(--job-status-color) 75%, var(--color-border));
+  border-bottom-color: color-mix(in oklch, var(--job-status-color) 75%, var(--color-border));
+  box-shadow:
+    3px 3px 0 color-mix(in oklch, var(--job-status-color) 38%, transparent),
+    10px 12px 24px -18px color-mix(in oklch, var(--job-status-color) 85%, transparent),
+    var(--shadow-panel);
+}
+
 @utility text-gradient {
-  background-image: linear-gradient(
-    100deg,
-    var(--color-primary),
-    var(--color-accent)
-  );
+  background-image: linear-gradient(100deg, var(--color-primary), var(--color-accent));
   background-clip: text;
   color: transparent;
 }
