@@ -1,3 +1,9 @@
+# Job search activity
+
+- [x] Add an Activity screen with an inclusive custom date range and a default week ending the previous Saturday.
+- [x] Include only Applied and Interviewing jobs, using their relevant status dates, with totals and job-detail links.
+- [x] Verify default and custom ranges, calendar changes, reload persistence, and signed-out behavior.
+
 # Unified Jobs screen
 
 - [x] Move job processing into an expandable section at the top of Jobs.

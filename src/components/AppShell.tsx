@@ -3,6 +3,7 @@ import {
   BarChart3,
   Briefcase,
   Building2,
+  CalendarDays,
   Compass,
   FileText,
   LogOut,
@@ -32,6 +33,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Button asChild variant="ghost" size="sm">
               <Link to="/jobs">
                 <Briefcase className="size-4" /> Jobs
+              </Link>
+            </Button>
+            <Button asChild variant="ghost" size="sm">
+              <Link to="/activity">
+                <CalendarDays className="size-4" /> Activity
               </Link>
             </Button>
             <Button asChild variant="ghost" size="sm">
